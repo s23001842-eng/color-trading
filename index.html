@@ -95,13 +95,17 @@
       color: #000;
       font-weight: bold;
       cursor: pointer;
-      font-size: 13px;
+      font-size: 12px;
       margin-bottom: 6px;
     }
     .box-btn.secondary {
       background: #1c1c1c;
       color: #00ffbf;
       border: 1px solid #00ffbf;
+    }
+    .box-btn.telegram {
+      background: #0088cc;
+      color: #fff;
     }
     .box-btn.warning {
       background: #ffd000;
@@ -115,6 +119,15 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+    }
+    .tg-mini-btn {
+      background: #0088cc;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 10px;
+      cursor: pointer;
     }
     .logout-btn {
       background: #ff3b3b;
@@ -182,6 +195,17 @@
     }
     #toast.success { background: #00ff7f; color: #000; }
     #toast.error { background: #ff3b3b; color: #fff; }
+
+    @media (max-width: 420px) and (max-height: 580px) {
+      #mainFrame { display: none; }
+      #predictionBox {
+        position: relative;
+        top: auto; bottom: auto; left: auto; right: auto;
+        margin: 6px auto;
+        width: 92%;
+        max-width: 240px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -191,49 +215,41 @@
     <div id="boxTitle">COLUR TRADING 9X</div>
     <div class="version-tag" id="versionLabel">v1.0</div>
 
-    <!-- লোডিং বার্তা -->
     <div id="loadingMsg">Checking updates...</div>
 
-    <!-- নতুন ভার্সন আপডেট নোটিফিকেশন -->
     <div id="updateBox" style="display: none;">
       <div id="updateNoticeText">নতুন আপডেট পাওয়া গেছে!</div>
       <button id="updateNowBtn" class="box-btn warning">Update Now</button>
       <button id="skipUpdateBtn" class="box-btn secondary" style="display: none;">Later</button>
     </div>
 
-    <!-- এডমিনের লিংক না থাকলে এই লক দেখাবে -->
     <div id="adminLockMsg" style="display: none;">
       Admin Link Missing!<br/>
       এডমিনের লিংক ছাড়া এটি কাজ করবে না।
     </div>
 
-    <!-- নিজস্ব একাউন্ট (UID + Password) সেকশন -->
     <div id="loginForm" style="display: none;">
       <button id="registerLinkBtn" class="box-btn secondary">1. Create Account (Admin Link)</button>
-      <input type="text" id="uidInput" class="box-input" inputmode="numeric" placeholder="আপনার Account UID দিন" />
+      <button id="telegramLinkBtn" class="box-btn telegram">2. Join Telegram Channel</button>
       <input type="password" id="passwordInput" class="box-input" placeholder="Password দিন" />
-      <button id="loginBtn" class="box-btn">2. Login</button>
+      <button id="loginBtn" class="box-btn">3. Login</button>
     </div>
 
-    <!-- মূল সিগন্যাল অংশ -->
     <div id="predictionContent" style="display: none;">
       <div class="user-bar">
-        <span id="activeUidText">UID: --</span>
+        <button id="openTgBtn" class="tg-mini-btn">Telegram</button>
         <button id="logoutBtn" class="logout-btn">Logout</button>
       </div>
 
-      <!-- সময় সিলেক্ট করার বাটন (30S, 1M, 5M) -->
       <div class="mode-switch">
         <button class="mode-btn active" onclick="setTimeframe(30, this)">30S</button>
         <button class="mode-btn" onclick="setTimeframe(60, this)">1M</button>
         <button class="mode-btn" onclick="setTimeframe(300, this)">5M</button>
       </div>
 
-      <!-- শেষের ৩ সংখ্যা ইনপুট দেওয়ার অংশ -->
       <input type="text" id="lastThreeInput" class="box-input" maxlength="3" inputmode="numeric" placeholder="শেষের ৩ সংখ্যা (যেমন: 482)" />
       <button id="getSignalBtn" class="box-btn">Get Next Signal</button>
 
-      <!-- সিগন্যাল রেজাল্ট -->
       <div class="signal-card">
         <div id="bigSmall" class="big">--</div>
         <div id="colorResult" class="green">--</div>
@@ -247,22 +263,17 @@
   <div id="toast"></div>
 
   <script>
-    /* ================= অ্যাপ ভার্সন ও অনলাইন আপডেট লিংক ================= */
     const APP_VERSION = "1.0";
-
-    // এখানে আপনার GitHub Gist / অনলাইন config.json-এর Raw লিংক দিন।
-    // ফাঁকা "" রাখলে নিচের DEFAULT_CONFIG থেকে চলবে।
     const REMOTE_CONFIG_URL = "https://s23001842-eng.github.io/color-trading/config.json";
 
-    /* ================= ডিফল্ট এডমিন কনফিগ ================= */
     const DEFAULT_CONFIG = {
       version: "1.0",
       forceUpdate: false,
-      updateUrl: "",
+      updateUrl: "https://github.com/s23001842-eng/color-trading/releases",
       notice: "",
       siteUrl: "https://hgnice.biz/#/register?invitationCode=887641042109",
-      loginPassword: "1234",
-      allowedUIDs: []
+      telegramUrl: "https://t.me/ssalmankan4",
+      loginPassword: "1234"
     };
 
     let ADMIN_CONFIG = { ...DEFAULT_CONFIG };
@@ -273,7 +284,6 @@
       return trimmed.startsWith("http://") || trimmed.startsWith("https://");
     }
 
-    /* ================= রিমোট আপডেট চেক সিস্টেম ================= */
     async function loadRemoteConfig() {
       if (!isValidHttpUrl(REMOTE_CONFIG_URL)) {
         return DEFAULT_CONFIG;
@@ -283,18 +293,12 @@
         const res = await fetch(REMOTE_CONFIG_URL + sep + "t=" + Date.now(), { cache: "no-store" });
         if (!res.ok) throw new Error("Network error");
         const data = await res.json();
-        return {
-          ...DEFAULT_CONFIG,
-          ...data,
-          allowedUIDs: Array.isArray(data.allowedUIDs) ? data.allowedUIDs.map(String) : DEFAULT_CONFIG.allowedUIDs
-        };
+        return { ...DEFAULT_CONFIG, ...data };
       } catch (err) {
-        showToast("অনলাইন আপডেট চেক করা যায়নি (অফলাইন মোড)", "error");
         return DEFAULT_CONFIG;
       }
     }
 
-    /* ================= IST TIME & PERIOD ================= */
     function getISTElapsedSeconds() {
       const now = new Date();
       const istOffset = 5.5 * 60;
@@ -343,7 +347,6 @@
       document.getElementById("timer").innerText = `${mins}:${secs}`;
     }
 
-    /* ================= শেষের ৩ সংখ্যা ধরে সিগন্যাল ================= */
     function calculateSignalFromLastThree(threeDigits, periodStr, intervalSeconds) {
       const seedStr = `${threeDigits}_${periodStr}_${intervalSeconds}`;
       let hash = 0;
@@ -410,10 +413,6 @@
       e.target.value = e.target.value.replace(/\D/g, "").slice(0, 3);
     });
 
-    document.getElementById("uidInput").addEventListener("input", (e) => {
-      e.target.value = e.target.value.replace(/\D/g, "");
-    });
-
     document.getElementById("getSignalBtn").addEventListener("click", () => {
       const digits = document.getElementById("lastThreeInput").value.trim();
       if (!/^\d{3}$/.test(digits)) {
@@ -424,7 +423,6 @@
       showToast(`${selectedInterval === 30 ? "30S" : (selectedInterval === 60 ? "1M" : "5M")} Signal Ready!`, "success");
     });
 
-    /* ================= TOAST NOTIFICATION ================= */
     function showToast(message, type) {
       const toast = document.getElementById("toast");
       toast.innerText = message;
@@ -435,21 +433,12 @@
       }, 3000);
     }
 
-    /* ================= ACCOUNT & INIT FLOW ================= */
     let hasVisitedRegister = localStorage.getItem("visitedAdminReg") === "true";
+    let hasJoinedTelegram = localStorage.getItem("joinedTelegram") === "true";
 
-    function isUidAllowed(uid) {
-      if (!/^\d{5,}$/.test(uid)) return false;
-      if (ADMIN_CONFIG.allowedUIDs.length > 0) {
-        return ADMIN_CONFIG.allowedUIDs.includes(uid);
-      }
-      return true;
-    }
-
-    function startMainWidget(uid) {
+    function startMainWidget() {
       document.getElementById("loginForm").style.display = "none";
       document.getElementById("predictionContent").style.display = "block";
-      document.getElementById("activeUidText").innerText = "UID: " + uid;
       refreshPeriodAndTimer();
       if (!timerInterval) {
         timerInterval = setInterval(refreshPeriodAndTimer, 1000);
@@ -465,11 +454,9 @@
 
       document.getElementById("mainFrame").src = ADMIN_CONFIG.siteUrl;
 
-      const savedUid = localStorage.getItem("registeredUID");
       const savedPass = localStorage.getItem("registeredPass");
-
-      if (savedUid && isUidAllowed(savedUid) && savedPass === ADMIN_CONFIG.loginPassword) {
-        startMainWidget(savedUid);
+      if (hasVisitedRegister && hasJoinedTelegram && savedPass === ADMIN_CONFIG.loginPassword) {
+        startMainWidget();
       } else {
         document.getElementById("loginForm").style.display = "block";
       }
@@ -480,7 +467,6 @@
       ADMIN_CONFIG = await loadRemoteConfig();
       document.getElementById("loadingMsg").style.display = "none";
 
-      // নতুন ভার্সন আপডেট এসেছে কি না চেক
       if (ADMIN_CONFIG.version && ADMIN_CONFIG.version !== APP_VERSION) {
         const updateBox = document.getElementById("updateBox");
         const noticeEl = document.getElementById("updateNoticeText");
@@ -502,7 +488,6 @@
         };
 
         if (ADMIN_CONFIG.forceUpdate) {
-          // ফোর্স আপডেট চালু থাকলে পুরোনো ভার্সন চালানো যাবে না
           return;
         } else {
           skipBtn.style.display = "block";
@@ -522,23 +507,29 @@
       localStorage.setItem("visitedAdminReg", "true");
       document.getElementById("mainFrame").src = ADMIN_CONFIG.siteUrl;
       window.open(ADMIN_CONFIG.siteUrl, "_blank");
-      showToast("একাউন্ট খোলার পর UID এবং Password দিন", "success");
+      showToast("একাউন্ট খোলার পর টেলিগ্রামে জয়েন করুন", "success");
+    });
+
+    document.getElementById("telegramLinkBtn").addEventListener("click", () => {
+      hasJoinedTelegram = true;
+      localStorage.setItem("joinedTelegram", "true");
+      window.open(ADMIN_CONFIG.telegramUrl, "_blank");
+      showToast("টেলিগ্রামে জয়েন করে Password দিন", "success");
+    });
+
+    document.getElementById("openTgBtn").addEventListener("click", () => {
+      window.open(ADMIN_CONFIG.telegramUrl, "_blank");
     });
 
     document.getElementById("loginBtn").addEventListener("click", () => {
-      const uid = document.getElementById("uidInput").value.trim();
       const enteredPass = document.getElementById("passwordInput").value.trim();
 
       if (!hasVisitedRegister) {
         showToast("আগে Admin Link থেকে একাউন্ট খুলুন!", "error");
         return;
       }
-      if (!/^\d{5,}$/.test(uid)) {
-        showToast("সঠিক সংখ্যায় UID দিন (কমপক্ষে ৫ ডিজিট)!", "error");
-        return;
-      }
-      if (ADMIN_CONFIG.allowedUIDs.length > 0 && !ADMIN_CONFIG.allowedUIDs.includes(uid)) {
-        showToast("এই UID ম্যাচ করেনি বা অনুমোদিত নয়!", "error");
+      if (!hasJoinedTelegram) {
+        showToast("আগে Telegram চ্যানেলে জয়েন করুন!", "error");
         return;
       }
       if (enteredPass !== ADMIN_CONFIG.loginPassword) {
@@ -546,14 +537,12 @@
         return;
       }
 
-      localStorage.setItem("registeredUID", uid);
       localStorage.setItem("registeredPass", enteredPass);
       showToast("সফলভাবে লগইন হয়েছে!", "success");
-      startMainWidget(uid);
+      startMainWidget();
     });
 
     document.getElementById("logoutBtn").addEventListener("click", () => {
-      localStorage.removeItem("registeredUID");
       localStorage.removeItem("registeredPass");
       clearInterval(timerInterval);
       timerInterval = null;
@@ -562,7 +551,6 @@
       showToast("লগআউট করা হয়েছে", "error");
     });
 
-    /* ================= DRAGGABLE BOX (PC & MOBILE) ================= */
     const box = document.getElementById("predictionBox");
     let isDragging = false;
     let offsetX = 0, offsetY = 0;

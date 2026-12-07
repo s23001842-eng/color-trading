@@ -1,0 +1,9 @@
+{
+  "version": "1.0",
+  "forceUpdate": false,
+  "updateUrl": "https://example.com/download-new-version",
+  "notice": "নতুন আপডেট পাওয়া গেছে! অনুগ্রহ করে আপডেট করুন।",
+  "siteUrl": "https://hgnice.biz/#/register?invitationCode=887641042109",
+  "loginPassword": "1234",
+  "allowedUIDs": ["123456", "789012"]
+}

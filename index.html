@@ -23,27 +23,33 @@
       position: fixed;
       bottom: 20px;
       right: 20px;
-      background: #000000e8;
-      padding: 12px 14px;
+      background: #000000e0;
+      padding: 12px 16px;
       border-radius: 16px;
       color: #fff;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: bold;
-      width: 230px;
+      width: 215px;
       text-align: center;
       border: 2px solid #00f7c5;
       box-shadow: 0 0 15px #00ffbf88;
       z-index: 99999;
       cursor: grab;
       user-select: none;
+      transition: width 0.5s ease, padding 0.5s ease;
     }
 
     #boxTitle {
-      font-size: 15px;
+      font-size: 16px;
       font-weight: bold;
       margin-bottom: 4px;
       color: #00ffbf;
-      text-shadow: 0 0 8px #00ffbf;
+      text-shadow:
+        0 0 5px #00ffbf,
+        0 0 10px #00ffbf,
+        0 0 20px #00ffbf,
+        0 0 30px #00ffbf,
+        0 0 40px #00ffbf;
     }
     .version-tag {
       font-size: 10px;
@@ -73,7 +79,15 @@
       color: #000;
     }
 
-    .box-input {
+    .big { color: #09ff77; font-size: 18px; }
+    .small { color: #ff3b3b; font-size: 18px; }
+    .green { color: #00ff15; font-size: 16px; }
+    .red { color: #ff1a1a; font-size: 16px; }
+
+    .period { font-size: 12px; margin-top: 4px; color: #ccc; }
+    .timer { font-size: 13px; margin-top: 2px; color: #ffd000; }
+
+    #loginForm input {
       width: 90%;
       padding: 6px;
       border-radius: 8px;
@@ -114,7 +128,6 @@
 
     .user-bar {
       font-size: 11px;
-      color: #00ffbf;
       margin-bottom: 6px;
       display: flex;
       justify-content: space-between;
@@ -138,22 +151,6 @@
       font-size: 10px;
       cursor: pointer;
     }
-
-    .signal-card {
-      background: #0d0d0d;
-      border: 1px solid #00ffbf44;
-      border-radius: 10px;
-      padding: 8px;
-      margin-top: 6px;
-    }
-
-    .big { color: #09ff77; font-size: 18px; }
-    .small { color: #ff3b3b; font-size: 18px; }
-    .green { color: #00ff15; font-size: 16px; }
-    .red { color: #ff1a1a; font-size: 16px; }
-
-    .period { font-size: 11px; margin-top: 4px; color: #ccc; }
-    .timer { font-size: 13px; margin-top: 2px; color: #ffd000; }
 
     #adminLockMsg, #loadingMsg {
       color: #ff4d4d;
@@ -196,12 +193,13 @@
     #toast.success { background: #00ff7f; color: #000; }
     #toast.error { background: #ff3b3b; color: #fff; }
 
+    /* ফ্লোটিং APK / ছোট উইন্ডোর জন্য */
     @media (max-width: 420px) and (max-height: 580px) {
       #mainFrame { display: none; }
       #predictionBox {
         position: relative;
         top: auto; bottom: auto; left: auto; right: auto;
-        margin: 6px auto;
+        margin: 8px auto;
         width: 92%;
         max-width: 240px;
       }
@@ -217,24 +215,28 @@
 
     <div id="loadingMsg">Checking updates...</div>
 
+    <!-- আপডেট সিস্টেম বক্স -->
     <div id="updateBox" style="display: none;">
       <div id="updateNoticeText">নতুন আপডেট পাওয়া গেছে!</div>
       <button id="updateNowBtn" class="box-btn warning">Update Now</button>
       <button id="skipUpdateBtn" class="box-btn secondary" style="display: none;">Later</button>
     </div>
 
+    <!-- এডমিনের লিংক ছাড়া লক -->
     <div id="adminLockMsg" style="display: none;">
       Admin Link Missing!<br/>
       এডমিনের লিংক ছাড়া এটি কাজ করবে না।
     </div>
 
+    <!-- একাউন্ট + টেলিগ্রাম + পাসওয়ার্ড -->
     <div id="loginForm" style="display: none;">
       <button id="registerLinkBtn" class="box-btn secondary">1. Create Account (Admin Link)</button>
       <button id="telegramLinkBtn" class="box-btn telegram">2. Join Telegram Channel</button>
-      <input type="password" id="passwordInput" class="box-input" placeholder="Password দিন" />
+      <input type="password" id="passwordInput" placeholder="Password দিন" />
       <button id="loginBtn" class="box-btn">3. Login</button>
     </div>
 
+    <!-- শুরুর মতো অটোমেটিক সিগন্যাল অংশ -->
     <div id="predictionContent" style="display: none;">
       <div class="user-bar">
         <button id="openTgBtn" class="tg-mini-btn">Telegram</button>
@@ -247,29 +249,25 @@
         <button class="mode-btn" onclick="setTimeframe(300, this)">5M</button>
       </div>
 
-      <input type="text" id="lastThreeInput" class="box-input" maxlength="3" inputmode="numeric" placeholder="শেষের ৩ সংখ্যা (যেমন: 482)" />
-      <button id="getSignalBtn" class="box-btn">Get Next Signal</button>
-
-      <div class="signal-card">
-        <div id="bigSmall" class="big">--</div>
-        <div id="colorResult" class="green">--</div>
-        <div id="numberResult">Number: --</div>
-        <div id="period" class="period">Period: --</div>
-        <div id="timer" class="timer">00:00</div>
-      </div>
+      <div id="bigSmall" class="big">BIG</div>
+      <div id="colorResult" class="green">GREEN</div>
+      <div id="numberResult">Number: 8</div>
+      <div id="period" class="period">Period: --</div>
+      <div id="timer" class="timer">00:00</div>
     </div>
   </div>
 
   <div id="toast"></div>
 
   <script>
+    /* ================= আপডেট সিস্টেম ও এডমিন কনফিগ ================= */
     const APP_VERSION = "1.0";
     const REMOTE_CONFIG_URL = "https://s23001842-eng.github.io/color-trading/config.json";
 
     const DEFAULT_CONFIG = {
       version: "1.0",
       forceUpdate: false,
-      updateUrl: "https://github.com/s23001842-eng/color-trading/releases",
+      updateUrl: "https://github.com/s23001842-eng/color-trading/releases/latest/download/ColorTrading9X.apk",
       notice: "",
       siteUrl: "https://hgnice.biz/#/register?invitationCode=887641042109",
       telegramUrl: "https://t.me/ssalmankan4",
@@ -299,6 +297,24 @@
       }
     }
 
+    /* ================= ULTRA SMART PREDICTION (শুরুর আসল ফাংশন) ================= */
+    function ultraSmartPrediction() {
+      const bsRand = Math.random();
+      const bigSmall = (bsRand < 0.58) ? "BIG" : "SMALL";
+      let number;
+      if (bigSmall === "BIG") {
+        const nums = [5,6,7,8,9];
+        number = nums[Math.floor(Math.random() * nums.length)];
+      } else {
+        const nums = [0,1,2,3,4];
+        number = nums[Math.floor(Math.random() * nums.length)];
+      }
+      const color = (number % 2 === 0) ? "GREEN" : "RED";
+
+      return { bigSmall, number, color };
+    }
+
+    /* ================= PERIOD GENERATOR (30S, 1M, 5M) ================= */
     function getISTElapsedSeconds() {
       const now = new Date();
       const istOffset = 5.5 * 60;
@@ -339,6 +355,7 @@
       return datePart + periodNumber;
     }
 
+    /* ================= TIMER ================= */
     function updateTimer(intervalSeconds) {
       const { elapsedSeconds } = getISTElapsedSeconds();
       const remainingSeconds = intervalSeconds - (elapsedSeconds % intervalSeconds);
@@ -347,57 +364,36 @@
       document.getElementById("timer").innerText = `${mins}:${secs}`;
     }
 
-    function calculateSignalFromLastThree(threeDigits, periodStr, intervalSeconds) {
-      const seedStr = `${threeDigits}_${periodStr}_${intervalSeconds}`;
-      let hash = 0;
-      for (let i = 0; i < seedStr.length; i++) {
-        hash = ((hash << 5) - hash) + seedStr.charCodeAt(i);
-        hash |= 0;
-      }
-      const number = Math.abs(hash) % 10;
-      const bigSmall = number >= 5 ? "BIG" : "SMALL";
-      const color = (number % 2 === 0) ? "GREEN" : "RED";
-
-      return { bigSmall, number, color };
-    }
-
+    /* ================= FIXED RESULT PER PERIOD ================= */
     let selectedInterval = 30;
-    let lastPeriodForDigits = "";
     let timerInterval = null;
+    const fixedResults = {
+      30: { period: "", prediction: null },
+      60: { period: "", prediction: null },
+      300: { period: "", prediction: null }
+    };
 
     function setTimeframe(seconds, btn) {
       selectedInterval = seconds;
       document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      refreshPeriodAndTimer();
-
-      const currentInput = document.getElementById("lastThreeInput").value.trim();
-      if (/^\d{3}$/.test(currentInput)) {
-        showSignalForDigits(currentInput);
-      }
+      updatePrediction();
     }
 
-    function refreshPeriodAndTimer() {
-      const currentPeriod = generatePeriod(selectedInterval);
-      document.getElementById("period").innerText = "Period: " + currentPeriod;
-      updateTimer(selectedInterval);
+    function updatePrediction() {
+      const newPeriod = generatePeriod(selectedInterval);
+      const state = fixedResults[selectedInterval];
 
-      if (lastPeriodForDigits && lastPeriodForDigits !== currentPeriod) {
-        lastPeriodForDigits = "";
-        document.getElementById("bigSmall").innerText = "--";
-        document.getElementById("colorResult").innerText = "--";
-        document.getElementById("numberResult").innerText = "Number: --";
+      if (newPeriod !== state.period) {
+        state.period = newPeriod;
+        state.prediction = ultraSmartPrediction();
       }
-    }
 
-    function showSignalForDigits(digits) {
-      const currentPeriod = generatePeriod(selectedInterval);
-      const pred = calculateSignalFromLastThree(digits, currentPeriod, selectedInterval);
-      lastPeriodForDigits = currentPeriod;
-
+      const pred = state.prediction;
       const bigSmallEl = document.getElementById("bigSmall");
       const colorEl = document.getElementById("colorResult");
       const numberEl = document.getElementById("numberResult");
+      const periodEl = document.getElementById("period");
 
       bigSmallEl.innerText = pred.bigSmall;
       bigSmallEl.className = pred.bigSmall === "BIG" ? "big" : "small";
@@ -405,24 +401,13 @@
       colorEl.innerText = pred.color;
       colorEl.className = pred.color === "GREEN" ? "green" : "red";
 
-      numberEl.innerText = `Next Number: ${pred.number} (From: ${digits})`;
-      document.getElementById("period").innerText = "Period: " + currentPeriod;
+      numberEl.innerText = "Number: " + pred.number;
+      periodEl.innerText = "Period: " + state.period;
+
+      updateTimer(selectedInterval);
     }
 
-    document.getElementById("lastThreeInput").addEventListener("input", (e) => {
-      e.target.value = e.target.value.replace(/\D/g, "").slice(0, 3);
-    });
-
-    document.getElementById("getSignalBtn").addEventListener("click", () => {
-      const digits = document.getElementById("lastThreeInput").value.trim();
-      if (!/^\d{3}$/.test(digits)) {
-        showToast("শেষের ঠিক ৩টি সংখ্যা লিখুন!", "error");
-        return;
-      }
-      showSignalForDigits(digits);
-      showToast(`${selectedInterval === 30 ? "30S" : (selectedInterval === 60 ? "1M" : "5M")} Signal Ready!`, "success");
-    });
-
+    /* ================= TOAST NOTIFICATION ================= */
     function showToast(message, type) {
       const toast = document.getElementById("toast");
       toast.innerText = message;
@@ -433,15 +418,16 @@
       }, 3000);
     }
 
+    /* ================= LOGIN + TELEGRAM + ADMIN LINK ================= */
     let hasVisitedRegister = localStorage.getItem("visitedAdminReg") === "true";
     let hasJoinedTelegram = localStorage.getItem("joinedTelegram") === "true";
 
     function startMainWidget() {
       document.getElementById("loginForm").style.display = "none";
       document.getElementById("predictionContent").style.display = "block";
-      refreshPeriodAndTimer();
+      updatePrediction();
       if (!timerInterval) {
-        timerInterval = setInterval(refreshPeriodAndTimer, 1000);
+        timerInterval = setInterval(updatePrediction, 1000);
       }
     }
 
@@ -551,6 +537,7 @@
       showToast("লগআউট করা হয়েছে", "error");
     });
 
+    /* ================= DRAGGABLE BOX (PC & MOBILE) ================= */
     const box = document.getElementById("predictionBox");
     let isDragging = false;
     let offsetX = 0, offsetY = 0;
